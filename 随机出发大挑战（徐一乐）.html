@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上海街道随机抽奖器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e45e2, #88d3ce);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 800px;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        
+        .result-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            gap: 15px;
+        }
+        
+        .result-box {
+            flex: 1;
+            background: white;
+            border-radius: 10px;
+            padding: 20px 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .result-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .result-title {
+            font-size: 1.2rem;
+            color: #555;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .result-content {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #6e45e2;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            word-break: break-all;
+            transition: all 0.3s ease;
+        }
+        
+        .scrolling {
+            animation: scrollEffect 0.1s infinite;
+            color: #ff6b6b;
+        }
+        
+        @keyframes scrollEffect {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0); }
+        }
+        
+        .button-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .btn {
+            padding: 14px 30px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-primary {
+            background-color: #6e45e2;
+            color: white;
+            box-shadow: 0 4px 15px rgba(110, 69, 226, 0.3);
+        }
+        
+        .btn-primary:hover {
+            background-color: #5a35c0;
+            transform: translateY(-3px);
+        }
+        
+        .btn-secondary {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e0e0e0;
+            transform: translateY(-3px);
+        }
+        
+        .history-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            text-align: left;
+        }
+        
+        .history-title {
+            font-size: 1.2rem;
+            color: #555;
+            margin-bottom: 15px;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .history-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            padding: 10px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: modalAppear 0.5s ease;
+        }
+        
+        @keyframes modalAppear {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .modal h2 {
+            color: #6e45e2;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+        
+        .modal p {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+        
+        .modal-btn {
+            padding: 12px 25px;
+            background-color: #6e45e2;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-btn:hover {
+            background-color: #5a35c0;
+            transform: translateY(-3px);
+        }
+        
+        @media (max-width: 768px) {
+            .result-container {
+                flex-direction: column;
+            }
+            
+            .button-container {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .modal-content {
+                padding: 20px;
+            }
+            
+            .modal p {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>上海随机玩乐大挑战</h1>
+        <p class="subtitle">探索，发现，玩乐</p>
+        
+        <div class="result-container">
+            <div class="result-box">
+                <div class="result-title">区</div>
+                <div class="result-content" id="districtResult">等待抽取</div>
+            </div>
+            
+            <div class="result-box">
+                <div class="result-title">镇/街道</div>
+                <div class="result-content" id="townResult">等待抽取</div>
+            </div>
+            
+            <div class="result-box">
+                <div class="result-title">详细地点</div>
+                <div class="result-content" id="streetResult">等待抽取</div>
+            </div>
+        </div>
+        
+        <div class="button-container">
+            <button class="btn btn-primary" id="drawButton">
+                <span>开始抽取</span>
+            </button>
+            <button class="btn btn-secondary" id="resetButton">
+                <span>重置</span>
+            </button>
+        </div>
+        
+        <div class="history-container">
+            <div class="history-title">抽取历史</div>
+            <div class="history-list" id="historyList">
+                <!-- 历史记录将在这里显示 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗 -->
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <h2>出发通知 🎉</h2>
+            <p id="modalText">徐一乐，我们出发！🚀<br><span id="modalLocation"></span> 📍</p>
+            <button class="modal-btn" id="modalClose">确定</button>
+        </div>
+    </div>
+
+    <script>
+        // 上海行政区划数据
+        const shanghaiData = {
+            "黄浦区": ["南京东路街道", "外滩街道", "半淞园路街道", "小东门街道", "豫园街道", "老西门街道", "五里桥街道", "打浦桥街道", "淮海中路街道", "瑞金二路街道"],
+            "徐汇区": ["华泾镇", "天平路街道", "湖南路街道", "斜土路街道", "枫林路街道", "长桥街道", "田林街道", "虹梅路街道", "康健新村街道", "徐家汇街道", "凌云路街道", "龙华街道", "漕河泾街道"],
+            "长宁区": ["新泾镇", "华阳路街道", "江苏路街道", "新华路街道", "周家桥街道", "天山路街道", "仙霞新村街道", "虹桥街道", "程家桥街道", "北新泾街道"],
+            "静安区": ["彭浦镇", "江宁路街道", "石门二路街道", "南京西路街道", "静安寺街道", "曹家渡街道", "天目西路街道", "北站街道", "宝山路街道", "共和新路街道", "大宁路街道", "彭浦新村街道", "临汾路街道", "芷江西路街道"],
+            "普陀区": ["长征镇", "桃浦镇", "曹杨新村街道", "长风新村街道", "长寿路街道", "甘泉路街道", "石泉路街道", "宜川路街道", "真如镇街道", "万里街道"],
+            "虹口区": ["欧阳路街道", "曲阳路街道", "广中路街道", "嘉兴路街道", "凉城新村街道", "四川北路街道", "北外滩街道", "江湾镇街道"],
+            "杨浦区": ["定海路街道", "平凉路街道", "江浦路街道", "四平路街道", "控江路街道", "长白新村街道", "延吉新村街道", "殷行街道", "大桥街道", "五角场街道", "新江湾城街道", "长海路街道"],
+            "闵行区": ["莘庄镇", "七宝镇", "颛桥镇", "华漕镇", "虹桥镇", "梅陇镇", "吴泾镇", "马桥镇", "浦江镇", "江川路街道", "古美路街道", "新虹街道", "浦锦街道"],
+            "宝山区": ["罗店镇", "大场镇", "杨行镇", "月浦镇", "罗泾镇", "顾村镇", "高境镇", "庙行镇", "淞南镇", "友谊路街道", "吴淞街道", "张庙街道"],
+            "嘉定区": ["南翔镇", "安亭镇", "马陆镇", "徐行镇", "华亭镇", "外冈镇", "江桥镇", "新成路街道", "真新街道", "嘉定镇街道"],
+            "浦东新区": ["川沙新镇", "高桥镇", "北蔡镇", "合庆镇", "唐镇", "曹路镇", "金桥镇", "高行镇", "高东镇", "张江镇", "三林镇", "惠南镇", "周浦镇", "新场镇", "大团镇", "康桥镇", "航头镇", "祝桥镇", "泥城镇", "宣桥镇", "书院镇", "万祥镇", "老港镇", "南汇新城镇", "潍坊新村街道", "陆家嘴街道", "周家渡街道", "塘桥街道", "上钢新村街道", "南码头路街道", "沪东新村街道", "金杨新村街道", "洋泾街道", "浦兴路街道", "东明路街道", "花木街道"],
+            "金山区": ["朱泾镇", "枫泾镇", "张堰镇", "亭林镇", "吕巷镇", "廊下镇", "金山卫镇", "漕泾镇", "山阳镇", "石化街道"],
+            "松江区": ["泗泾镇", "佘山镇", "车墩镇", "新桥镇", "洞泾镇", "九亭镇", "泖港镇", "石湖荡镇", "新浜镇", "叶榭镇", "小昆山镇", "岳阳街道", "永丰街道", "方松街道", "中山街道", "广富林街道", "九里亭街道"],
+            "青浦区": ["朱家角镇", "练塘镇", "金泽镇", "赵巷镇", "徐泾镇", "华新镇", "重固镇", "白鹤镇", "夏阳街道", "盈浦街道", "香花桥街道"],
+            "奉贤区": ["南桥镇", "奉城镇", "四团镇", "柘林镇", "庄行镇", "金汇镇", "青村镇", "海湾镇", "西渡街道", "奉浦街道", "金海街道", "头桥街道"],
+            "崇明区": ["城桥镇", "堡镇", "新河镇", "庙镇", "竖新镇", "向化镇", "三星镇", "港沿镇", "中兴镇", "陈家镇", "绿华镇", "港西镇", "建设镇", "新海镇", "东平镇", "长兴镇", "新村乡", "横沙乡"]
+        };
+
+        // DOM元素
+        const districtResult = document.getElementById('districtResult');
+        const townResult = document.getElementById('townResult');
+        const streetResult = document.getElementById('streetResult');
+        const drawButton = document.getElementById('drawButton');
+        const resetButton = document.getElementById('resetButton');
+        const historyList = document.getElementById('historyList');
+        const modal = document.getElementById('resultModal');
+        const modalLocation = document.getElementById('modalLocation');
+        const modalClose = document.getElementById('modalClose');
+
+        // 历史记录数组
+        let drawHistory = [];
+        let isDrawing = false;
+
+        // 随机抽取函数
+        function drawRandomLocation() {
+            if (isDrawing) return;
+            
+            isDrawing = true;
+            drawButton.disabled = true;
+            
+            // 获取所有区名
+            const districts = Object.keys(shanghaiData);
+            
+            // 开始滚动动画
+            startScrollingAnimation();
+            
+            // 2-3秒后停止并显示结果
+            setTimeout(() => {
+                // 随机选择一个区
+                const randomDistrict = districts[Math.floor(Math.random() * districts.length)];
+                
+                // 获取该区下的所有镇/街道
+                const towns = shanghaiData[randomDistrict];
+                
+                // 随机选择一个镇/街道
+                const randomTown = towns[Math.floor(Math.random() * towns.length)];
+                
+                // 判断是镇还是街道，生成详细地点
+                let randomStreet = "";
+                if (randomTown.includes("镇") || randomTown.includes("乡")) {
+                    // 如果是镇或乡，生成随机的街道或路名
+                    const streetNames = ["中心路", "文化街", "人民路", "解放路", "建设路", "和平街", "中山路", "中华路", "幸福路", "光明街"];
+                    randomStreet = streetNames[Math.floor(Math.random() * streetNames.length)];
+                } else {
+                    // 如果是街道，生成随机的社区或小区名
+                    const communityNames = ["幸福社区", "阳光小区", "和平里", "文化苑", "中心广场", "和谐家园", "美丽园", "温馨苑", "平安里", "团结小区"];
+                    randomStreet = communityNames[Math.floor(Math.random() * communityNames.length)];
+                }
+                
+                // 停止滚动动画并显示结果
+                stopScrollingAnimation(randomDistrict, randomTown, randomStreet);
+                
+                // 添加到历史记录
+                const historyItem = {
+                    district: randomDistrict,
+                    town: randomTown,
+                    street: randomStreet,
+                    timestamp: new Date().toLocaleTimeString()
+                };
+                
+                drawHistory.unshift(historyItem);
+                updateHistoryDisplay();
+                
+                // 显示弹窗
+                showModal(historyItem);
+                
+                isDrawing = false;
+                drawButton.disabled = false;
+            }, 2500 + Math.random() * 1000); // 2.5-3.5秒的随机时间
+        }
+
+        // 开始滚动动画
+        function startScrollingAnimation() {
+            districtResult.textContent = "抽取中...";
+            townResult.textContent = "抽取中...";
+            streetResult.textContent = "抽取中...";
+            
+            districtResult.classList.add('scrolling');
+            townResult.classList.add('scrolling');
+            streetResult.classList.add('scrolling');
+        }
+
+        // 停止滚动动画并显示结果
+        function stopScrollingAnimation(district, town, street) {
+            districtResult.classList.remove('scrolling');
+            townResult.classList.remove('scrolling');
+            streetResult.classList.remove('scrolling');
+            
+            districtResult.textContent = district;
+            townResult.textContent = town;
+            streetResult.textContent = street;
+        }
+
+        // 显示弹窗
+        function showModal(historyItem) {
+            modalLocation.textContent = `${historyItem.district}${historyItem.town}${historyItem.street}`;
+            modal.style.display = 'flex';
+        }
+
+        // 更新历史记录显示
+        function updateHistoryDisplay() {
+            historyList.innerHTML = '';
+            
+            // 只显示最近5条记录
+            const recentHistory = drawHistory.slice(0, 5);
+            
+            recentHistory.forEach(item => {
+                const historyItemElement = document.createElement('div');
+                historyItemElement.className = 'history-item';
+                historyItemElement.innerHTML = `
+                    <span>${item.district} - ${item.town} - ${item.street}</span>
+                    <span style="color: #888; font-size: 0.9rem;">${item.timestamp}</span>
+                `;
+                historyList.appendChild(historyItemElement);
+            });
+            
+            // 如果没有历史记录，显示提示
+            if (recentHistory.length === 0) {
+                const emptyMessage = document.createElement('div');
+                emptyMessage.className = 'history-item';
+                emptyMessage.textContent = '暂无抽取历史';
+                emptyMessage.style.color = '#888';
+                emptyMessage.style.justifyContent = 'center';
+                historyList.appendChild(emptyMessage);
+            }
+        }
+
+        // 重置函数
+        function resetDraw() {
+            districtResult.textContent = '等待抽取';
+            townResult.textContent = '等待抽取';
+            streetResult.textContent = '等待抽取';
+            drawHistory = [];
+            updateHistoryDisplay();
+        }
+
+        // 事件监听
+        drawButton.addEventListener('click', drawRandomLocation);
+        resetButton.addEventListener('click', resetDraw);
+        modalClose.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        // 初始化历史记录显示
+        updateHistoryDisplay();
+    </script>
+</body>
+</html>

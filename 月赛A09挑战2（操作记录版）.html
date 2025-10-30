@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>圆形颜色交换游戏</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+        
+        .game-wrapper {
+            display: flex;
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .game-container {
+            flex: 3;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            border-right: 2px dashed #dee2e6;
+        }
+        
+        .game-title {
+            color: #343a40;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .game-subtitle {
+            color: #6c757d;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 16px;
+            max-width: 80%;
+            line-height: 1.5;
+        }
+        
+        #gameCanvas {
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            background: white;
+        }
+        
+        .game-info {
+            margin-top: 20px;
+            text-align: center;
+            width: 100%;
+        }
+        
+        .game-status {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            background: #e9ecef;
+            color: #495057;
+        }
+        
+        button {
+            padding: 12px 25px;
+            background: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .history-container {
+            flex: 1;
+            padding: 20px;
+            background: #f1f3f5;
+            display: flex;
+            flex-direction: column;
+            max-height: 560px;
+        }
+        
+        .history-title {
+            color: #343a40;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .history-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .history-item {
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            background: #e7f5ff;
+            border-radius: 6px;
+            border-left: 4px solid #4facfe;
+            font-weight: 500;
+            color: #495057;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .history-item:nth-child(even) {
+            background: #f8f9fa;
+            border-left-color: #a5d8ff;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff3cd;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .instructions h3 {
+            color: #856404;
+            margin-bottom: 8px;
+        }
+        
+        .instructions p {
+            color: #856404;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        
+        @media (max-width: 768px) {
+            .game-wrapper {
+                flex-direction: column;
+            }
+            
+            .game-container {
+                border-right: none;
+                border-bottom: 2px dashed #dee2e6;
+            }
+            
+            .history-container {
+                max-height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-wrapper">
+        <div class="game-container">
+            <h1 class="game-title">圆形颜色交换游戏</h1>
+            <p class="game-subtitle">点击任意圆形，它及其左右相邻的圆形颜色会互换（红↔蓝）</p>
+            
+            <canvas id="gameCanvas" width="400" height="400"></canvas>
+            
+            <div class="game-info">
+                <div id="gameState" class="game-status">游戏进行中...</div>
+                <button id="resetButton">重置游戏</button>
+                <button id="hintButton">提示</button>
+            </div>
+            
+            <div class="instructions">
+                <h3>游戏说明</h3>
+                <p>目标：将所有圆形变为蓝色。点击任意圆形，该圆形及其左右相邻的两个圆形颜色会互换。</p>
+            </div>
+        </div>
+        
+        <div class="history-container">
+            <h2 class="history-title">操作记录</h2>
+            <div class="history-list" id="historyList">
+                <!-- 操作记录将在这里显示 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取Canvas元素和上下文
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 游戏参数
+        const bigCircleRadius = 150; // 大圆半径
+        const smallCircleRadius = 35; // 小圆半径
+        const centerX = canvas.width / 2; // 大圆中心X坐标
+        const centerY = canvas.height / 2; // 大圆中心Y坐标
+        
+        // 圆形数据 - 编号、颜色、位置
+        let circles = [
+            { id: 1, color: 'red', angle: -Math.PI/2 },      // 顶部
+            { id: 2, color: 'blue', angle: -Math.PI/10 },   // 顺时针
+            { id: 3, color: 'blue', angle: Math.PI*3/10 },  // 顺时针
+            { id: 4, color: 'blue', angle: Math.PI*7/10 },  // 顺时针
+            { id: 5, color: 'red', angle: Math.PI*11/10 }   // 顺时针
+        ];
+        
+        // 操作记录数组
+        let history = [];
+        
+        // 初始化游戏
+        function initGame() {
+            // 绘制大圆
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, bigCircleRadius, 0, Math.PI * 2);
+            ctx.strokeStyle = '#adb5bd';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            
+            // 绘制连接线
+            drawConnections();
+            
+            // 绘制小圆
+            circles.forEach(circle => {
+                drawCircle(circle);
+            });
+            
+            // 检查游戏是否胜利
+            checkWin();
+        }
+        
+        // 绘制圆形
+        function drawCircle(circle) {
+            // 计算圆形位置
+            const x = centerX + bigCircleRadius * Math.cos(circle.angle);
+            const y = centerY + bigCircleRadius * Math.sin(circle.angle);
+            
+            // 绘制圆形
+            ctx.beginPath();
+            ctx.arc(x, y, smallCircleRadius, 0, Math.PI * 2);
+            
+            // 添加渐变效果
+            const gradient = ctx.createRadialGradient(
+                x - smallCircleRadius/3, y - smallCircleRadius/3, 5,
+                x, y, smallCircleRadius
+            );
+            
+            if (circle.color === 'red') {
+                gradient.addColorStop(0, '#ff7b7b');
+                gradient.addColorStop(1, '#ff5252');
+            } else {
+                gradient.addColorStop(0, '#4facfe');
+                gradient.addColorStop(1, '#00f2fe');
+            }
+            
+            ctx.fillStyle = gradient;
+            ctx.fill();
+            
+            // 绘制圆形边框
+            ctx.strokeStyle = '#343a40';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // 绘制编号
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 18px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(circle.id, x, y);
+            
+            // 添加内阴影效果
+            ctx.beginPath();
+            ctx.arc(x, y, smallCircleRadius - 2, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+        }
+        
+        // 绘制连接线
+        function drawConnections() {
+            ctx.strokeStyle = '#adb5bd';
+            ctx.lineWidth = 2;
+            
+            // 连接所有相邻圆形
+            for (let i = 0; i < circles.length; i++) {
+                const circle1 = circles[i];
+                const circle2 = circles[(i + 1) % circles.length];
+                
+                const x1 = centerX + bigCircleRadius * Math.cos(circle1.angle);
+                const y1 = centerY + bigCircleRadius * Math.sin(circle1.angle);
+                const x2 = centerX + bigCircleRadius * Math.cos(circle2.angle);
+                const y2 = centerY + bigCircleRadius * Math.sin(circle2.angle);
+                
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+            }
+        }
+        
+        // 处理点击事件
+        function handleClick(event) {
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = event.clientX - rect.left;
+            const mouseY = event.clientY - rect.top;
+            
+            // 检查是否点击了某个圆形
+            for (let i = 0; i < circles.length; i++) {
+                const circle = circles[i];
+                const x = centerX + bigCircleRadius * Math.cos(circle.angle);
+                const y = centerY + bigCircleRadius * Math.sin(circle.angle);
+                
+                // 计算点击位置与圆形中心的距离
+                const distance = Math.sqrt((mouseX - x) ** 2 + (mouseY - y) ** 2);
+                
+                if (distance <= smallCircleRadius) {
+                    // 点击了圆形，交换颜色
+                    swapColors(i);
+                    
+                    // 记录操作
+                    addToHistory(circle.id);
+                    
+                    return;
+                }
+            }
+        }
+        
+        // 交换颜色
+        function swapColors(index) {
+            // 获取当前圆形及其左右相邻圆形的索引
+            const leftIndex = (index - 1 + circles.length) % circles.length;
+            const rightIndex = (index + 1) % circles.length;
+            
+            // 交换这三个圆形的颜色
+            toggleColor(circles[index]);
+            toggleColor(circles[leftIndex]);
+            toggleColor(circles[rightIndex]);
+            
+            // 重绘游戏
+            redrawGame();
+            
+            // 检查游戏是否胜利
+            checkWin();
+        }
+        
+        // 切换颜色（红↔蓝）
+        function toggleColor(circle) {
+            circle.color = circle.color === 'red' ? 'blue' : 'red';
+        }
+        
+        // 重绘游戏
+        function redrawGame() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            initGame();
+        }
+        
+        // 检查游戏是否胜利
+        function checkWin() {
+            // 检查是否所有圆形都是蓝色
+            const allBlue = circles.every(circle => circle.color === 'blue');
+            
+            if (allBlue) {
+                document.getElementById('gameState').textContent = '恭喜你赢了！';
+                document.getElementById('gameState').style.background = '#d4edda';
+                document.getElementById('gameState').style.color = '#155724';
+            } else {
+                document.getElementById('gameState').textContent = '游戏进行中...';
+                document.getElementById('gameState').style.background = '#e9ecef';
+                document.getElementById('gameState').style.color = '#495057';
+            }
+        }
+        
+        // 添加操作记录
+        function addToHistory(circleId) {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            
+            history.push({
+                id: circleId,
+                time: timeString
+            });
+            
+            updateHistoryDisplay();
+        }
+        
+        // 更新操作记录显示
+        function updateHistoryDisplay() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            // 只显示最近15条记录
+            const recentHistory = history.slice(-15);
+            
+            if (recentHistory.length === 0) {
+                historyList.innerHTML = '<div class="history-item">暂无操作记录</div>';
+                return;
+            }
+            
+            recentHistory.forEach((item, index) => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.textContent = `点击了 ${item.id} 号圆形 (${item.time})`;
+                historyList.appendChild(historyItem);
+            });
+            
+            // 滚动到底部
+            historyList.scrollTop = historyList.scrollHeight;
+        }
+        
+        // 重置游戏
+        function resetGame() {
+            circles = [
+                { id: 1, color: 'red', angle: -Math.PI/2 },
+                { id: 2, color: 'blue', angle: -Math.PI/10 },
+                { id: 3, color: 'blue', angle: Math.PI*3/10 },
+                { id: 4, color: 'blue', angle: Math.PI*7/10 },
+                { id: 5, color: 'red', angle: Math.PI*11/10 }
+            ];
+            
+            history = [];
+            
+            redrawGame();
+            updateHistoryDisplay();
+            document.getElementById('gameState').textContent = '游戏进行中...';
+            document.getElementById('gameState').style.background = '#e9ecef';
+            document.getElementById('gameState').style.color = '#495057';
+        }
+        
+        // 提示功能
+        function showHint() {
+            // 简单提示：找到红色圆形并提示点击它
+            const redCircles = circles.filter(circle => circle.color === 'red');
+            if (redCircles.length > 0) {
+                const hintCircle = redCircles[0];
+                alert(`提示：尝试点击 ${hintCircle.id} 号圆形`);
+            } else {
+                alert("提示：你已经很接近胜利了！");
+            }
+        }
+        
+        // 添加事件监听器
+        canvas.addEventListener('click', handleClick);
+        document.getElementById('resetButton').addEventListener('click', resetGame);
+        document.getElementById('hintButton').addEventListener('click', showHint);
+        
+        // 初始化游戏和操作记录
+        initGame();
+        updateHistoryDisplay();
+    </script>
+</body>
+</html>

@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>颜色翻转小游戏</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial Rounded MT Bold', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            display: flex;
+            max-width: 900px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .game-area {
+            flex: 3;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .info-area {
+            flex: 2;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            color: #ffcc00;
+        }
+        
+        .circles-container {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+            gap: 30px;
+        }
+        
+        .circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border: 4px solid rgba(255, 255, 255, 0.8);
+            user-select: none;
+        }
+        
+        .circle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        .circle:active {
+            transform: scale(0.95);
+        }
+        
+        .red {
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+        }
+        
+        .blue {
+            background: linear-gradient(135deg, #2193b0, #6dd5ed);
+        }
+        
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+        
+        .history-title {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #ffcc00;
+            text-align: center;
+        }
+        
+        .history-list {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 300px;
+            margin-bottom: 20px;
+        }
+        
+        .history-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .history-number {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 30px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        #resetBtn {
+            background: linear-gradient(135deg, #2193b0, #6dd5ed);
+        }
+        
+        .win-message {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        
+        .win-message.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .win-content {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .win-content h2 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: #ffcc00;
+        }
+        
+        .win-content p {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+        }
+        
+        .moves-count {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ffcc00;
+        }
+        
+        .win-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .win-buttons button {
+            flex: 1;
+        }
+        
+        #okBtn {
+            background: linear-gradient(135deg, #2193b0, #6dd5ed);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .circles-container {
+                gap: 15px;
+            }
+            
+            .circle {
+                width: 70px;
+                height: 70px;
+                font-size: 1.5rem;
+            }
+            
+            .win-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="game-area">
+            <h1>颜色翻转小游戏</h1>
+            
+            <div class="circles-container">
+                <div class="circle red" data-index="0">1</div>
+                <div class="circle blue" data-index="1">2</div>
+                <div class="circle red" data-index="2">3</div>
+                <div class="circle blue" data-index="3">4</div>
+            </div>
+            
+            <div class="instructions">
+                <p><strong>游戏规则：</strong></p>
+                <p>点击任意一个圆形，该圆形及其左右相邻的圆形颜色会翻转（红色变蓝色，蓝色变红色）。</p>
+                <p>最左侧和最右侧的圆形点击时只会翻转自身和相邻的一个圆形。</p>
+                <p>目标是将所有圆形变成蓝色！</p>
+            </div>
+        </div>
+        
+        <div class="info-area">
+            <h2 class="history-title">点击记录</h2>
+            <div class="history-list" id="historyList">
+                <!-- 历史记录将在这里显示 -->
+            </div>
+            
+            <div class="controls">
+                <button id="resetBtn">重新开始</button>
+                <button id="hintBtn">提示</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="win-message" id="winMessage">
+        <div class="win-content">
+            <h2>恭喜你！</h2>
+            <p>你成功将所有圆形变成了蓝色！</p>
+            <p>总共使用了 <span class="moves-count" id="movesCount">0</span> 步</p>
+            <div class="win-buttons">
+                <button id="okBtn">确定</button>
+                <button id="playAgainBtn">再玩一次</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 游戏状态
+            const circles = document.querySelectorAll('.circle');
+            const historyList = document.getElementById('historyList');
+            const resetBtn = document.getElementById('resetBtn');
+            const hintBtn = document.getElementById('hintBtn');
+            const winMessage = document.getElementById('winMessage');
+            const movesCount = document.getElementById('movesCount');
+            const playAgainBtn = document.getElementById('playAgainBtn');
+            const okBtn = document.getElementById('okBtn');
+            
+            let gameState = ['red', 'blue', 'red', 'blue'];
+            let moveHistory = [];
+            let moves = 0;
+            let gameWon = false;
+            
+            // 初始化游戏
+            function initGame() {
+                gameState = ['red', 'blue', 'red', 'blue'];
+                moveHistory = [];
+                moves = 0;
+                gameWon = false;
+                updateCircles();
+                updateHistory();
+                winMessage.classList.remove('active');
+            }
+            
+            // 更新圆形显示
+            function updateCircles() {
+                circles.forEach((circle, index) => {
+                    circle.className = 'circle';
+                    circle.classList.add(gameState[index]);
+                });
+            }
+            
+            // 更新历史记录
+            function updateHistory() {
+                historyList.innerHTML = '';
+                moveHistory.forEach((move, index) => {
+                    const historyItem = document.createElement('div');
+                    historyItem.className = 'history-item';
+                    historyItem.innerHTML = `
+                        <span class="history-number">${index + 1}</span>
+                        点击了编号为 <strong>${move}</strong> 的圆形
+                    `;
+                    historyList.appendChild(historyItem);
+                });
+                
+                // 滚动到最新记录
+                historyList.scrollTop = historyList.scrollHeight;
+            }
+            
+            // 翻转颜色
+            function toggleColor(index) {
+                // 如果游戏已经胜利，不再响应点击
+                if (gameWon) return;
+                
+                // 翻转自身
+                gameState[index] = gameState[index] === 'red' ? 'blue' : 'red';
+                
+                // 翻转左侧圆形（如果存在）
+                if (index > 0) {
+                    gameState[index - 1] = gameState[index - 1] === 'red' ? 'blue' : 'red';
+                }
+                
+                // 翻转右侧圆形（如果存在）
+                if (index < circles.length - 1) {
+                    gameState[index + 1] = gameState[index + 1] === 'red' ? 'blue' : 'red';
+                }
+                
+                // 记录移动
+                moveHistory.push(index + 1);
+                moves++;
+                
+                // 更新界面
+                updateCircles();
+                updateHistory();
+                
+                // 检查胜利条件
+                checkWinCondition();
+            }
+            
+            // 检查胜利条件
+            function checkWinCondition() {
+                const allBlue = gameState.every(color => color === 'blue');
+                if (allBlue) {
+                    gameWon = true;
+                    movesCount.textContent = moves;
+                    setTimeout(() => {
+                        winMessage.classList.add('active');
+                    }, 500);
+                }
+            }
+            
+            // 添加点击事件
+            circles.forEach(circle => {
+                circle.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    toggleColor(index);
+                });
+            });
+            
+            // 重新开始游戏
+            resetBtn.addEventListener('click', initGame);
+            
+            // 再玩一次
+            playAgainBtn.addEventListener('click', initGame);
+            
+            // 确定按钮 - 关闭胜利弹窗
+            okBtn.addEventListener('click', function() {
+                winMessage.classList.remove('active');
+            });
+            
+            // 提示功能
+            hintBtn.addEventListener('click', function() {
+                alert('提示：尝试不同的点击顺序，有时候需要逆向思维！\n\n解法提示：点击2号圆形，然后点击3号圆形。');
+            });
+            
+            // 初始化游戏
+            initGame();
+        });
+    </script>
+</body>
+</html>

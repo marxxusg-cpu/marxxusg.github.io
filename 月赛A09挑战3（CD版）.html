@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3x3 颜色翻转游戏</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .game-container {
+            display: flex;
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .game-board {
+            flex: 3;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .game-info {
+            flex: 2;
+            background: #f8f9fa;
+            padding: 30px;
+            border-left: 1px solid #e9ecef;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .board-container {
+            display: flex;
+            margin-bottom: 30px;
+        }
+        
+        .row-labels {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            margin-right: 15px;
+        }
+        
+        .row-label {
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 18px;
+        }
+        
+        .grid-and-columns {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .column-labels {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+        }
+        
+        .column-label {
+            width: 80px;
+            text-align: center;
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 18px;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 15px;
+        }
+        
+        .cell {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        .red {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+        }
+        
+        .blue {
+            background: linear-gradient(145deg, #3498db, #2980b9);
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        #resetBtn {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        #resetBtn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        .history-title {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        #history {
+            height: 300px;
+            overflow-y: auto;
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .history-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #ecf0f1;
+            border-radius: 6px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .victory-message, .easter-egg-message {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+        }
+        
+        .victory-content, .easter-egg-content {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 400px;
+            transform: scale(0.8);
+            transition: transform 0.5s ease;
+        }
+        
+        .victory-message.show, .easter-egg-message.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .victory-message.show .victory-content,
+        .easter-egg-message.show .easter-egg-content {
+            transform: scale(1);
+        }
+        
+        .victory-title, .easter-egg-title {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        
+        .close-btn {
+            background: #3498db;
+            color: white;
+            margin-top: 20px;
+        }
+        
+        .close-btn:hover {
+            background: #2980b9;
+        }
+        
+        .instructions {
+            background: #e8f4fc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .instructions h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        
+        .instructions ul {
+            margin-bottom: 0;
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .easter-egg-content {
+            background: #fff3cd;
+            border: 2px solid #ffeaa7;
+        }
+        
+        .easter-egg-title {
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-board">
+            <h1>颜色翻转游戏</h1>
+            <p class="subtitle">点击圆形，将所有红色圆形变为蓝色</p>
+            
+            <div class="board-container">
+                <div class="row-labels">
+                    <div class="row-label">1</div>
+                    <div class="row-label">2</div>
+                    <div class="row-label">3</div>
+                </div>
+                
+                <div class="grid-and-columns">
+                    <div class="column-labels">
+                        <div class="column-label">A</div>
+                        <div class="column-label">B</div>
+                        <div class="column-label">C</div>
+                    </div>
+                    
+                    <div class="grid">
+                        <!-- 网格将通过JavaScript生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button id="resetBtn">重置游戏</button>
+            </div>
+        </div>
+        
+        <div class="game-info">
+            <h2 class="history-title">操作记录</h2>
+            <div class="instructions">
+                <h3>游戏规则：</h3>
+                <ul>
+                    <li>点击任意圆形，它会翻转自身及相邻圆形的颜色</li>
+                    <li>红色会变为蓝色，蓝色会变为红色</li>
+                    <li>目标是将所有圆形变为蓝色</li>
+                </ul>
+            </div>
+            <div id="history">
+                <!-- 操作记录将通过JavaScript添加 -->
+            </div>
+        </div>
+    </div>
+    
+    <div class="victory-message" id="victoryMessage">
+        <div class="victory-content">
+            <h2 class="victory-title">恭喜！你赢了！</h2>
+            <p>你成功将所有圆形变为蓝色</p>
+            <p id="moveCount">共使用了 0 步</p>
+            <button class="close-btn" id="closeVictory">继续游戏</button>
+        </div>
+    </div>
+    
+    <div class="easter-egg-message" id="easterEggMessage">
+        <div class="easter-egg-content">
+            <h2 class="easter-egg-title" id="easterEggTitle">警告</h2>
+            <p id="easterEggText">这是警告内容</p>
+            <button class="close-btn" id="closeEasterEgg">知道了</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const grid = document.querySelector('.grid');
+            const historyContainer = document.getElementById('history');
+            const resetBtn = document.getElementById('resetBtn');
+            const victoryMessage = document.getElementById('victoryMessage');
+            const closeVictoryBtn = document.getElementById('closeVictory');
+            const moveCountElement = document.getElementById('moveCount');
+            const easterEggMessage = document.getElementById('easterEggMessage');
+            const easterEggTitle = document.getElementById('easterEggTitle');
+            const easterEggText = document.getElementById('easterEggText');
+            const closeEasterEggBtn = document.getElementById('closeEasterEgg');
+            
+            let gameState = {};
+            let moveHistory = [];
+            let moveCount = 0;
+            let easterEgg15Shown = false;
+            let easterEgg20Shown = false;
+            let easterEgg30Shown = false;
+            
+            // 初始化游戏
+            function initGame() {
+                grid.innerHTML = '';
+                historyContainer.innerHTML = '';
+                moveHistory = [];
+                moveCount = 0;
+                easterEgg15Shown = false;
+                easterEgg20Shown = false;
+                easterEgg30Shown = false;
+                
+                // 创建3x3网格
+                for (let row = 1; row <= 3; row++) {
+                    for (let col = 0; col < 3; col++) {
+                        const cellId = `${String.fromCharCode(65 + col)}${row}`;
+                        const cell = document.createElement('div');
+                        cell.className = 'cell red';
+                        cell.id = cellId;
+                        cell.textContent = cellId;
+                        
+                        cell.addEventListener('click', () => handleCellClick(cellId));
+                        
+                        grid.appendChild(cell);
+                        gameState[cellId] = 'red';
+                    }
+                }
+            }
+            
+            // 处理单元格点击
+            function handleCellClick(cellId) {
+                // 翻转当前单元格
+                toggleCell(cellId);
+                
+                // 翻转相邻单元格
+                const neighbors = getNeighbors(cellId);
+                neighbors.forEach(neighbor => {
+                    if (gameState[neighbor]) {
+                        toggleCell(neighbor);
+                    }
+                });
+                
+                // 记录操作
+                moveCount++;
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.textContent = `第 ${moveCount} 步: 点击了 ${cellId}`;
+                historyContainer.appendChild(historyItem);
+                historyContainer.scrollTop = historyContainer.scrollHeight;
+                
+                // 检查胜利条件
+                if (checkWinCondition()) {
+                    showVictoryMessage();
+                } else {
+                    // 检查彩蛋条件
+                    checkEasterEggs();
+                }
+            }
+            
+            // 切换单元格颜色
+            function toggleCell(cellId) {
+                const cell = document.getElementById(cellId);
+                if (gameState[cellId] === 'red') {
+                    cell.className = 'cell blue';
+                    gameState[cellId] = 'blue';
+                } else {
+                    cell.className = 'cell red';
+                    gameState[cellId] = 'red';
+                }
+            }
+            
+            // 获取相邻单元格
+            function getNeighbors(cellId) {
+                const col = cellId.charCodeAt(0) - 65; // A=0, B=1, C=2
+                const row = parseInt(cellId[1]);
+                
+                const neighbors = [];
+                
+                // 上
+                if (row > 1) neighbors.push(`${String.fromCharCode(65 + col)}${row - 1}`);
+                // 下
+                if (row < 3) neighbors.push(`${String.fromCharCode(65 + col)}${row + 1}`);
+                // 左
+                if (col > 0) neighbors.push(`${String.fromCharCode(64 + col)}${row}`);
+                // 右
+                if (col < 2) neighbors.push(`${String.fromCharCode(66 + col)}${row}`);
+                
+                return neighbors;
+            }
+            
+            // 检查胜利条件
+            function checkWinCondition() {
+                return Object.values(gameState).every(color => color === 'blue');
+            }
+            
+            // 检查彩蛋条件
+            function checkEasterEggs() {
+                if (moveCount === 15 && !easterEgg15Shown && !checkWinCondition()) {
+                    easterEgg15Shown = true;
+                    showEasterEggMessage("徐一乐你是笨蛋");
+                } else if (moveCount === 20 && !easterEgg20Shown && !checkWinCondition()) {
+                    easterEgg20Shown = true;
+                    showEasterEggMessage("你给我认真点徐一乐");
+                } else if (moveCount === 30 && !easterEgg30Shown && !checkWinCondition()) {
+                    easterEgg30Shown = true;
+                    showEasterEggMessage("你肯定乱点的，我帮你重置了！不准笑，给我重新来！", true);
+                }
+            }
+            
+            // 显示胜利消息
+            function showVictoryMessage() {
+                moveCountElement.textContent = `共使用了 ${moveCount} 步`;
+                victoryMessage.classList.add('show');
+            }
+            
+            // 显示彩蛋消息
+            function showEasterEggMessage(message, shouldReset = false) {
+                easterEggText.textContent = message;
+                easterEggMessage.classList.add('show');
+                
+                // 如果需要重置游戏，在关闭彩蛋消息后重置
+                if (shouldReset) {
+                    closeEasterEggBtn.onclick = function() {
+                        easterEggMessage.classList.remove('show');
+                        initGame();
+                    };
+                } else {
+                    closeEasterEggBtn.onclick = function() {
+                        easterEggMessage.classList.remove('show');
+                    };
+                }
+            }
+            
+            // 重置游戏
+            resetBtn.addEventListener('click', initGame);
+            
+            // 关闭胜利消息
+            closeVictoryBtn.addEventListener('click', () => {
+                victoryMessage.classList.remove('show');
+            });
+            
+            // 初始化游戏
+            initGame();
+        });
+    </script>
+</body>
+</html>
